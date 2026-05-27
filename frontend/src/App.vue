@@ -12,7 +12,6 @@ import { RouterLink, RouterView } from 'vue-router'
         <RouterLink to="/schedules">日程</RouterLink>
         <RouterLink to="/calendar">日历</RouterLink>
         <RouterLink to="/tags">标签</RouterLink>
-        <RouterLink to="/search">搜索</RouterLink>
       </nav>
     </header>
     <main class="main">

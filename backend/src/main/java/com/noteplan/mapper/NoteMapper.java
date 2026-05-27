@@ -49,4 +49,8 @@ public interface NoteMapper {
     // 获取当前最大版本号
     @Select("SELECT COALESCE(MAX(version_no), 0) FROM note_version WHERE note_id = #{noteId}")
     Integer getMaxVersionNo(Long noteId);
+
+    // 按关键词搜索笔记（标题或内容）
+    @Select("SELECT * FROM note WHERE status = 0 AND (title LIKE CONCAT('%', #{keyword}, '%') OR content LIKE CONCAT('%', #{keyword}, '%')) ORDER BY update_time DESC")
+    List<Note> searchByKeyword(String keyword);
 }

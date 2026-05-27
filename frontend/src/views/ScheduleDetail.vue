@@ -123,14 +123,7 @@
         append-to-body
     >
       <div class="note-selector">
-        <div class="note-search-bar">
-          <el-input
-              v-model="noteSearchKeyword"
-              placeholder="按标题搜索"
-              clearable
-              prefix-icon="Search"
-              style="width: 200px; margin-right: 12px;"
-          />
+        <div class="note-select-filter">
           <el-select
               v-model="noteFilterTagId"
               placeholder="按标签筛选"
@@ -196,7 +189,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, Plus, Document, Search } from '@element-plus/icons-vue'
+import { ArrowLeft, Plus, Document } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TagSelector from "@/components/TagSelector.vue";
 import { onBeforeRouteLeave } from 'vue-router'
@@ -254,7 +247,6 @@ const selectedTag = ref(null)
 const selectedNotes = ref([])
 
 // ---------- 笔记选择器相关 ----------
-const noteSearchKeyword = ref('')
 const noteFilterTagId = ref(null)
 const noteDialogVisible = ref(false)
 const tempSelectedNoteIds = ref([])
@@ -264,13 +256,6 @@ const currentViewNote = ref(null)
 // 过滤后的笔记列表
 const filteredNoteList = computed(() => {
   let result = [...allNotes.value]
-
-  if (noteSearchKeyword.value.trim()) {
-    const keyword = noteSearchKeyword.value.trim().toLowerCase()
-    result = result.filter(note =>
-        note.title?.toLowerCase().includes(keyword)
-    )
-  }
 
   if (noteFilterTagId.value) {
     result = result.filter(note => note.tagId === noteFilterTagId.value)
@@ -302,7 +287,6 @@ const toggleNoteSelection = (noteId) => {
 // 打开笔记选择器
 const openNoteSelector = () => {
   tempSelectedNoteIds.value = [...formData.value.noteIds]
-  noteSearchKeyword.value = ''
   noteFilterTagId.value = null
   noteDialogVisible.value = true
 }
@@ -612,7 +596,7 @@ onMounted(async () => {
   padding: 8px 0;
 }
 
-.note-search-bar {
+.note-select-filter {
   display: flex;
   align-items: center;
   margin-bottom: 16px;

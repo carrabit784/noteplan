@@ -167,4 +167,14 @@ public class NoteServiceImpl implements NoteService {
             log.debug("删除最旧版本: noteId={}, versionNo={}", noteId, oldest.getVersionNo());
         }
     }
+
+    @Override
+    public List<Note> searchNotes(String keyword) {
+        List<Note> notes = noteMapper.searchByKeyword(keyword);
+        for (Note note : notes) {
+            Long tagId = noteTagMapper.selectTagIdByTarget(note.getId(), "NOTE");
+            note.setTagId(tagId);
+        }
+        return notes;
+    }
 }

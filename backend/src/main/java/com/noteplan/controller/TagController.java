@@ -13,9 +13,10 @@ import javax.validation.Valid;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/tags")
+@RequestMapping({"/api/tags", "/api/tag"})
 @RequiredArgsConstructor
 @Validated
+@CrossOrigin(origins = "http://localhost:5174")
 public class TagController {
 
     private final TagService tagService;
@@ -41,7 +42,7 @@ public class TagController {
         return Result.success(tag);
     }
     //获取全部标签
-    @GetMapping
+    @GetMapping({"/", "/list"})
     public Result<List<Tag>> getAllTags() {
         List<Tag> tags = tagService.getAllTags();
         return Result.success(tags);

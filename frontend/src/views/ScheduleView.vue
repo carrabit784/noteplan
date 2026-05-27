@@ -31,6 +31,30 @@
         </div>
       </div>
 
+      <div class="search-bar">
+        <el-date-picker
+            v-model="searchDate"
+            type="date"
+            placeholder="选择日期"
+            clearable
+            value-format="YYYY-MM-DD"
+            style="width: 180px; margin-right: 12px;"
+        />
+        <el-select
+            v-model="searchTagId"
+            placeholder="选择标签"
+            clearable
+            style="width: 160px;"
+        >
+          <el-option
+              v-for="tag in tagList"
+              :key="tag.id"
+              :label="tag.name"
+              :value="tag.id"
+          />
+        </el-select>
+      </div>
+
       <div class="schedule-groups">
         <!-- 已过期 -->
         <div v-if="expiredList.length > 0" class="schedule-group">
@@ -444,14 +468,7 @@
         append-to-body
     >
       <div class="note-selector">
-        <div class="note-search-bar">
-          <el-input
-              v-model="noteSearchKeyword"
-              placeholder="按标题搜索"
-              clearable
-              prefix-icon="Search"
-              style="width: 200px; margin-right: 12px;"
-          />
+        <div class="note-select-filter">
           <el-select
               v-model="noteFilterTagId"
               placeholder="按标签筛选"
@@ -522,7 +539,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Delete, Document, Search } from '@element-plus/icons-vue'
+import { Plus, Delete, Document } from '@element-plus/icons-vue'
 import axios from 'axios'
 import TagSidebar from "@/components/TagSidebar.vue"
 import TagSelector from "@/components/TagSelector.vue";
@@ -533,6 +550,8 @@ const scheduleList = ref([])
 const tagList = ref([])
 const noteList = ref([])
 const currentTag = ref('all')
+const searchDate = ref('')
+const searchTagId = ref(null)
 const dialogVisible = ref(false)
 const formRef = ref(null)
 const router = useRouter()
@@ -636,11 +655,38 @@ const isNextWeek = (schedule) => {
   return diffDays >= 0 && diffDays <= 7
 }
 
+// 过滤后的日程列表（按标签侧边栏 + 搜索条件）
+const filteredScheduleList = computed(() => {
+  let result = [...scheduleList.value]
+
+  if (currentTag.value !== 'all' && currentTag.value !== 'uncategorized') {
+    const tagId = Number(currentTag.value)
+    result = result.filter(s => s.tagId === tagId)
+  }
+
+  if (searchTagId.value) {
+    result = result.filter(s => s.tagId === searchTagId.value)
+  }
+
+  if (searchDate.value) {
+    result = result.filter(s => {
+      if (!s.startTime && !s.endTime) return false
+      const targetDate = new Date(searchDate.value)
+      const start = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 0, 0, 0)
+      const end = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 23, 59, 59)
+      const checkTime = s.startTime ? new Date(s.startTime) : new Date(s.endTime)
+      return checkTime >= start && checkTime <= end
+    })
+  }
+
+  return result
+})
+
 // 分组列表
-const expiredList = computed(() => scheduleList.value.filter(s => !s.completed && isExpired(s)))
-const nextWeekList = computed(() => scheduleList.value.filter(s => !s.completed && !isExpired(s) && isNextWeek(s)))
-const otherList = computed(() => scheduleList.value.filter(s => !s.completed && !isExpired(s) && !isNextWeek(s)))
-const completedList = computed(() => scheduleList.value.filter(s => s.completed))
+const expiredList = computed(() => filteredScheduleList.value.filter(s => !s.completed && isExpired(s)))
+const nextWeekList = computed(() => filteredScheduleList.value.filter(s => !s.completed && !isExpired(s) && isNextWeek(s)))
+const otherList = computed(() => filteredScheduleList.value.filter(s => !s.completed && !isExpired(s) && !isNextWeek(s)))
+const completedList = computed(() => filteredScheduleList.value.filter(s => s.completed))
 
 // 分页后的数据
 const paginatedGroups = computed(() => {
@@ -656,7 +702,7 @@ const paginatedGroups = computed(() => {
   }
 })
 
-const noData = computed(() => scheduleList.value.length === 0)
+const noData = computed(() => filteredScheduleList.value.length === 0)
 
 // 获取标签名称
 const getTagName = (tagId) => {
@@ -685,7 +731,6 @@ const getFullDateTime = (schedule) => {
 
 // ---------- 笔记选择器相关 ----------
 const selectedNotes = ref([])
-const noteSearchKeyword = ref('')
 const noteFilterTagId = ref(null)
 const noteDialogVisible = ref(false)
 const tempSelectedNoteIds = ref([])
@@ -694,13 +739,6 @@ const currentViewNote = ref(null)
 
 const filteredNoteList = computed(() => {
   let result = [...noteList.value]
-
-  if (noteSearchKeyword.value.trim()) {
-    const keyword = noteSearchKeyword.value.trim().toLowerCase()
-    result = result.filter(note =>
-        note.title?.toLowerCase().includes(keyword)
-    )
-  }
 
   if (noteFilterTagId.value) {
     result = result.filter(note => note.tagId === noteFilterTagId.value)
@@ -720,7 +758,6 @@ const toggleNoteSelection = (noteId) => {
 
 const openNoteSelector = () => {
   tempSelectedNoteIds.value = [...formData.value.noteIds]
-  noteSearchKeyword.value = ''
   noteFilterTagId.value = null
   noteDialogVisible.value = true
 }
@@ -1106,6 +1143,15 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
+.search-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+}
+
 .delete-mode-bar span {
   font-size: 14px;
   color: #f56c6c;
@@ -1285,7 +1331,7 @@ onMounted(() => {
   padding: 8px 0;
 }
 
-.note-search-bar {
+.note-select-filter {
   display: flex;
   align-items: center;
   margin-bottom: 16px;

@@ -212,4 +212,13 @@ public class ScheduleService {
             scheduleMapper.deleteById(id);
         }
     }
+
+    public List<Schedule> searchSchedules(String keyword) {
+        List<Schedule> schedules = scheduleMapper.searchByKeyword(keyword);
+        for (Schedule schedule : schedules) {
+            Long tagId = noteTagMapper.selectTagIdByTarget(schedule.getId(), "SCHEDULE");
+            schedule.setTagId(tagId);
+        }
+        return schedules;
+    }
 }

@@ -48,4 +48,8 @@ public interface ScheduleMapper {
     // 删除
     @Update("UPDATE schedule SET status = 1 WHERE id = #{id}")
     int deleteById(Long id);
+
+    // 按关键词搜索日程（标题或备注）
+    @Select("SELECT * FROM schedule WHERE status = 0 AND (title LIKE CONCAT('%', #{keyword}, '%') OR remark LIKE CONCAT('%', #{keyword}, '%')) ORDER BY end_time DESC")
+    List<Schedule> searchByKeyword(String keyword);
 }

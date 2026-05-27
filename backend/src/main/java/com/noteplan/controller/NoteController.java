@@ -14,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/note")
+@CrossOrigin(origins = "http://localhost:5174")
 public class NoteController {
 
     @Autowired

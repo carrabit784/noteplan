@@ -46,12 +46,6 @@ const routes = [
     name: 'tags',
     component: TagView,
   },
-  {
-    path: '/search',
-    name: 'search',
-    component: () => import('@/views/PlaceholderView.vue'),
-    props: { title: '搜索', desc: '关键词模糊搜索与高亮（待实现）' },
-  },
 ]
 
 export default createRouter({
