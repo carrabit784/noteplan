@@ -75,6 +75,10 @@ const selectTag = (tag) => {
   }
 }
 
+const goToTagsPage = () => {
+  router.push('/tags')
+}
+
 const totalEntries = computed(() => notesWithTags.value.length)
 const totalWords = computed(() => {
   return notesWithTags.value.reduce((sum, n) => sum + (n.content?.length || 0), 0)
@@ -139,7 +143,7 @@ onMounted(async () => {
     <div class="tags-section">
       <div class="tags-header">
         <span>Tags</span>
-        <button class="add-tag-btn">+</button>
+        <button class="add-tag-btn" @click="goToTagsPage">+</button>
       </div>
 
       <div class="tag-item" :class="{ active: store.activeTag === '全部' }" @click="selectTag('全部')">
