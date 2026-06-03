@@ -671,49 +671,54 @@ const resetForm = () => {
 }
 
 const submitSchedule = async () => {
-  if (!formRef.value) return
+  console.log('✅ 按钮被点击了！')
+  
+  // 检查 formRef 是否存在
+  console.log('formRef:', formRef.value)
+  
+  // 直接打印表单数据
+  console.log('表单数据:', formData.value)
+  
+  // 构造提交数据
+  const submitData = {
+    title: formData.value.title,
+    repeatRule: formData.value.repeatRule,
+    remark: formData.value.remark,
+    tagId: formData.value.tagId,
+    noteIds: formData.value.noteIds
+  }
 
-  await formRef.value.validate(async (valid) => {
-    if (!valid) {
-      ElMessage.warning('请填写必填项')
-      return
+  if (formData.value.timeType === 'point') {
+    submitData.startTime = null
+    submitData.endTime = formData.value.endTime
+  } else {
+    submitData.startTime = formData.value.startTime
+    submitData.endTime = formData.value.endTime
+  }
+
+  console.log('提交数据:', submitData)
+
+  // 发送请求
+  try {
+    const response = await axios.post('http://localhost:8080/api/schedule/add', submitData)
+    console.log('服务器响应:', response.data)
+    if (response.data.code === 200) {
+      ElMessage.success('添加成功')
+      isAdding.value = false
+      resetForm()
+      fetchScheduleList()
+    } else {
+      ElMessage.error(response.data.message || '添加失败')
     }
-
-    saving.value = true
-    try {
-      const submitData = {
-        title: formData.value.title,
-        repeatRule: formData.value.repeatRule,
-        remark: formData.value.remark,
-        tagId: formData.value.tagId,
-        noteIds: formData.value.noteIds
-      }
-
-      if (formData.value.timeType === 'point') {
-        submitData.startTime = null
-        submitData.endTime = formData.value.endTime
-      } else {
-        submitData.startTime = formData.value.startTime
-        submitData.endTime = formData.value.endTime
-      }
-
-      const response = await axios.post('http://localhost:8080/api/schedule/add', submitData)
-
-      if (response.data.code === 200) {
-        ElMessage.success('添加成功')
-        isAdding.value = false
-        resetForm()
-        fetchScheduleList()
-      } else {
-        ElMessage.error(response.data.message || '添加失败')
-      }
-    } catch (error) {
-      console.error('添加日程失败', error)
-      ElMessage.error('添加失败')
-    } finally {
-      saving.value = false
+  } catch (error) {
+    console.error('错误详情:', error)
+    if (error.response) {
+      console.error('服务器返回:', error.response.data)
+      ElMessage.error(error.response.data.message || '添加失败')
+    } else {
+      ElMessage.error('请求失败，请检查网络或后端服务')
     }
-  })
+  }
 }
 
 const handleTagCreated = (newTag) => {
